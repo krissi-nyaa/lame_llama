@@ -1,10 +1,36 @@
-title: SSH Connectivity Check
-type: metrics
-streams:
-  - input: script
+format_version: 3.5.7
+name: test_ep
+title: "SSH Connectivity Monitor"
+version: 0.0.1
+source:
+  license: "Elastic-2.0"
+description: "Monitor SSH connectivity and availability by testing SSH connections to specified hosts."
+type: input
+categories:
+  - observability
+  - monitoring
+conditions:
+  kibana:
+    version: "^9.2.0"
+  elastic:
+    subscription: "enterprise"
+screenshots:
+  - src: /img/sample-screenshot.png
+    title: Sample screenshot
+    size: 600x600
+    type: image/png
+icons:
+  - src: /img/sample-logo.svg
+    title: Sample logo
+    size: 32x32
+    type: image/svg+xml
+policy_templates:
+  - name: ssh_check
+    type: metrics
     title: SSH Connectivity Check
-    description: Monitor SSH connectivity and availability
-    template_path: stream.yml.hbs
+    description: Monitor SSH availability and connectivity
+    input: script
+    template_path: input.yml.hbs
     vars:
       - name: period
         type: text
@@ -17,28 +43,38 @@ streams:
         description: Hostname or IP address to check SSH connectivity
         required: true
         show_user: true
+        default: localhost
       - name: ssh_port
         type: integer
         title: SSH Port
         description: SSH port to connect to
         default: 22
+        show_user: true
       - name: ssh_username
         type: text
         title: SSH Username
         description: Username for SSH authentication
         required: false
+        show_user: true
       - name: ssh_password
         type: password
         title: SSH Password
-        description: Password for SSH authentication
+        description: Password for SSH authentication (use SSH key if possible)
         required: false
+        show_user: true
+        secret: true
       - name: ssh_key_path
         type: text
         title: SSH Private Key Path
         description: Path to SSH private key file
         required: false
+        show_user: true
       - name: timeout
         type: text
         title: Connection Timeout
         description: Timeout for SSH connection attempts
         default: 10s
+        show_user: true
+owner:
+  github: krissi
+  type: elastic
