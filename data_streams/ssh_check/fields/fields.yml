@@ -1,0 +1,37 @@
+- name: ssh
+  type: group
+  description: SSH connectivity check metrics.
+  fields:
+    - name: host
+      type: keyword
+      description: SSH host that was checked.
+    - name: port
+      type: long
+      description: SSH port that was checked.
+    - name: status
+      type: keyword
+      description: SSH connection status (up/down).
+    - name: response_time_ms
+      type: long
+      description: Response time in milliseconds.
+      unit: ms
+      metric_type: gauge
+    - name: message
+      type: text
+      description: Detailed message about the SSH check result.
+- name: event
+  type: group
+  description: Event metadata.
+  fields:
+    - name: kind
+      type: keyword
+      description: Event kind (e.g., metric, alert).
+    - name: type
+      type: keyword
+      description: Event type.
+    - name: category
+      type: keyword
+      description: Event category.
+    - name: outcome
+      type: keyword
+      description: Event outcome (success or failure).

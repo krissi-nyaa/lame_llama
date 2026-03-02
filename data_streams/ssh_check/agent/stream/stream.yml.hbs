@@ -1,0 +1,85 @@
+type: script
+enabled: true
+data_stream:
+  dataset: {{data_stream.dataset}}
+period: {{period}}
+timeout: {{timeout}}
+script:
+  interpreter: bash
+  source: |
+    #!/bin/bash
+    
+    # SSH connectivity check script
+    SSH_HOST="{{ssh_host}}"
+    SSH_PORT="{{ssh_port}}"
+    SSH_USER="{{ssh_username}}"
+    SSH_PASS="{{ssh_password}}"
+    SSH_KEY="{{ssh_key_path}}"
+    TIMEOUT="{{timeout}}"
+    
+    # Parse timeout to seconds
+    TIMEOUT_SECS=$(echo "$TIMEOUT" | sed 's/s$//')
+    
+    # Timestamp
+    TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+    
+    # Start timing
+    START_TIME=$(date +%s%N)
+    
+    # Build SSH command
+    SSH_CMD="ssh -o BatchMode=yes -o ConnectTimeout=$TIMEOUT_SECS -o StrictHostKeyChecking=no"
+    
+    if [ -n "$SSH_KEY" ]; then
+      SSH_CMD="$SSH_CMD -i $SSH_KEY"
+    fi
+    
+    if [ -n "$SSH_USER" ]; then
+      SSH_CMD="$SSH_CMD ${SSH_USER}@${SSH_HOST}"
+    else
+      SSH_CMD="$SSH_CMD ${SSH_HOST}"
+    fi
+    
+    SSH_CMD="$SSH_CMD -p ${SSH_PORT} exit"
+    
+    # Execute SSH check
+    if [ -n "$SSH_PASS" ]; then
+      # Use sshpass if password is provided
+      ERROR_MSG=$(sshpass -p "$SSH_PASS" $SSH_CMD 2>&1)
+      EXIT_CODE=$?
+    else
+      ERROR_MSG=$(eval $SSH_CMD 2>&1)
+      EXIT_CODE=$?
+    fi
+    
+    # End timing
+    END_TIME=$(date +%s%N)
+    DURATION_MS=$(( (END_TIME - START_TIME) / 1000000 ))
+    
+    # Determine status
+    if [ $EXIT_CODE -eq 0 ]; then
+      STATUS="up"
+      MESSAGE="SSH connection successful"
+    else
+      STATUS="down"
+      MESSAGE="SSH connection failed: $ERROR_MSG"
+    fi
+    
+    # Output JSON
+    cat <<EOF
+    {
+      "@timestamp": "$TIMESTAMP",
+      "ssh": {
+        "host": "$SSH_HOST",
+        "port": $SSH_PORT,
+        "status": "$STATUS",
+        "response_time_ms": $DURATION_MS,
+        "message": "$MESSAGE"
+      },
+      "event": {
+        "kind": "metric",
+        "type": ["connection"],
+        "category": ["network"],
+        "outcome": "$([ $EXIT_CODE -eq 0 ] && echo 'success' || echo 'failure')"
+      }
+    }
+    EOF

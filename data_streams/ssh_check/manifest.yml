@@ -1,0 +1,44 @@
+title: SSH Connectivity Check
+type: metrics
+streams:
+  - input: script
+    title: SSH Connectivity Check
+    description: Monitor SSH connectivity and availability
+    template_path: stream.yml.hbs
+    vars:
+      - name: period
+        type: text
+        title: Check Period
+        description: How often to perform SSH connectivity checks
+        default: 60s
+      - name: ssh_host
+        type: text
+        title: SSH Host
+        description: Hostname or IP address to check SSH connectivity
+        required: true
+        show_user: true
+      - name: ssh_port
+        type: integer
+        title: SSH Port
+        description: SSH port to connect to
+        default: 22
+      - name: ssh_username
+        type: text
+        title: SSH Username
+        description: Username for SSH authentication
+        required: false
+      - name: ssh_password
+        type: password
+        title: SSH Password
+        description: Password for SSH authentication
+        required: false
+      - name: ssh_key_path
+        type: text
+        title: SSH Private Key Path
+        description: Path to SSH private key file
+        required: false
+      - name: timeout
+        type: text
+        title: Connection Timeout
+        description: Timeout for SSH connection attempts
+        default: 10s
